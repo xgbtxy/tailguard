@@ -1,25 +1,38 @@
 {
   "name": "tailguard",
   "version": "0.1.0",
-  "description": "Autonomous CoinGecko-powered Solana long-tail pool risk scout and pre-trade agent execution guard",
-  "private": true,
+  "description": "TailGuard: Autonomous Solana long-tail pool risk scout, Token-2022 guard & MCP server powered by CoinGecko Onchain API",
+  "private": false,
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "tailguard": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "dev": "tsx src/index.ts"
+    "cli": "tsx src/cli.ts",
+    "drill": "tsx src/drill/rug-drill.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "serve": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts"
   },
   "keywords": [
     "solana",
     "coingecko",
+    "token-2022",
     "ai-agent",
     "mcp",
+    "solana-actions",
     "risk-guard",
     "long-tail"
   ],
   "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "tsx": "^4.19.2",

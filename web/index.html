@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TailGuard — Solana Long-Tail Risk Scout &amp; Swap Guard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+            <path d="M18 3L5 8.5V17.5C5 25.4 10.6 31.8 18 34C25.4 31.8 31 25.4 31 17.5V8.5L18 3Z" fill="#13251B" stroke="#8DC63F" stroke-width="2.2"/>
+            <path d="M12.5 18.2L16.3 22L24 13.8" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>TailGuard Mission Control</h1>
+          <p class="subtitle">Autonomous Solana Long-Tail Pool Risk Scout, Token-2022 Inspector &amp; Pre-Trade Agent Guard</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="cg-badge" data-testid="coingecko-attribution-header">
+          <span class="cg-dot" aria-hidden="true"></span>
+          <span>On-chain data provided by CoinGecko</span>
+        </div>
+        <div class="controls-bar">
+          <label class="control-field">
+            <span class="control-label">Mode</span>
+            <select id="modeSelect" aria-label="Execution Mode">
+              <option value="fixture">Deterministic Fixture</option>
+              <option value="live">Live CoinGecko + Solana RPC</option>
+            </select>
+          </label>
+          <label class="control-field">
+            <span class="control-label">Feed</span>
+            <select id="sourceSelect" aria-label="Pool Feed">
+              <option value="trending">Trending Pools</option>
+              <option value="new">New Pools</option>
+              <option value="both">Trending + New</option>
+            </select>
+          </label>
+          <button id="refreshBtn" class="btn btn-primary" type="button">Scan Pools</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      Initializing TailGuard telemetry...
+    </div>
+
+    <section class="kpi-grid" aria-label="Security Telemetry Summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Pools Scanned</span>
+        <strong id="kpiPoolsCount" class="kpi-value">--</strong>
+        <span id="kpiDataSource" class="kpi-meta">Source: pending</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Blocked / Warned</span>
+        <strong id="kpiThreatCount" class="kpi-value">--</strong>
+        <span id="kpiAllowCount" class="kpi-meta">Allow: --</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Token-2022 Mints</span>
+        <strong id="kpiToken2022Count" class="kpi-value">--</strong>
+        <span class="kpi-meta">$0 Read-Only Solana RPC</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Adversarial Rug Drill</span>
+        <strong id="kpiDrillScore" class="kpi-value">--</strong>
+        <span id="kpiDrillControl" class="kpi-meta">6 Vectors + Benign Control</span>
+      </article>
+    </section>
+
+    <main class="main-content">
+      <section class="panel" aria-labelledby="poolsHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="poolsHeading">1. Long-Tail Solana Pools Risk Scanner</h2>
+            <p class="panel-desc">Click any pool row to inspect SPL / Token-2022 authorities and pre-fill the Swap Guard.</p>
+          </div>
+          <span class="attribution-inline">On-chain data provided by CoinGecko</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="poolsTable">
+            <thead>
+              <tr>
+                <th>Verdict</th>
+                <th>Score</th>
+                <th>Pool &amp; DEX</th>
+                <th>Price / Reserve</th>
+                <th>24h Vol / Buys:Sells</th>
+                <th>Solana Program &amp; Extensions</th>
+                <th>Triggered Rules</th>
+              </tr>
+            </thead>
+            <tbody id="poolsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="panel" aria-labelledby="inspectorHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="inspectorHeading">2. SPL &amp; Token-2022 Extension Inspector</h2>
+              <p class="panel-desc">Read-only Solana RPC <code>getAccountInfo (jsonParsed)</code> + CoinGecko token telemetry.</p>
+            </div>
+            <span class="attribution-inline">On-chain data provided by CoinGecko</span>
+          </div>
+
+          <div class="preset-row" aria-label="Inspector Presets">
+            <button type="button" class="btn btn-chip" data-inspect-preset="pyusd">PYUSD (Token-2022)</button>
+            <button type="button" class="btn btn-chip" data-inspect-preset="usdc">USDC (SPL)</button>
+            <button type="button" class="btn btn-chip" data-inspect-preset="cleanT22">NOVA (Clean T22)</button>
+            <button type="button" class="btn btn-chip" data-inspect-preset="v2Rug">V2 Rug Auth</button>
+          </div>
+
+          <form id="inspectForm" class="inline-form">
+            <label class="input-group grow">
+              <span>Solana Mint Address</span>
+              <input id="inspectMintInput" type="text" placeholder="Enter Solana SPL / Token-2022 mint" required>
+            </label>
+            <label class="input-group compact">
+              <span>Expected Symbol</span>
+              <input id="inspectSymbolInput" type="text" placeholder="Optional (e.g. BONK)">
+            </label>
+            <button type="submit" class="btn btn-secondary">Inspect Mint</button>
+          </form>
+
+          <div id="inspectorResult" class="result-stack"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="guardHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="guardHeading">3. Pre-Trade Swap Execution Guard</h2>
+              <p class="panel-desc">Deterministic <code>ALLOW | WARN | BLOCK</code> gate comparing agent quotes against CoinGecko spot.</p>
+            </div>
+            <span class="attribution-inline">On-chain data provided by CoinGecko</span>
+          </div>
+
+          <div class="preset-row" aria-label="Swap Guard Presets">
+            <button type="button" class="btn btn-chip" data-guard-preset="cleanJup">Clean JUP (ALLOW)</button>
+            <button type="button" class="btn btn-chip" data-guard-preset="v4BadFill">V4 Bad-Fill (&gt;800 bps)</button>
+            <button type="button" class="btn btn-chip" data-guard-preset="v6Spoof">V6 BONK Spoof</button>
+            <button type="button" class="btn btn-chip" data-guard-preset="v1Honeypot">V1 Honeypot</button>
+          </div>
+
+          <form id="guardForm" class="guard-form">
+            <label class="input-group full">
+              <span>Target Output Mint</span>
+              <input id="guardOutputMint" type="text" required>
+            </label>
+            <label class="input-group">
+              <span>Expected Symbol</span>
+              <input id="guardExpectedSymbol" type="text" placeholder="Optional">
+            </label>
+            <label class="input-group">
+              <span>Input USDC Amount</span>
+              <input id="guardInputAmount" type="number" step="any" min="0.01" value="250" required>
+            </label>
+            <label class="input-group">
+              <span>Quoted Out Tokens</span>
+              <input id="guardQuotedOut" type="number" step="any" min="0" value="293.6" required>
+            </label>
+            <label class="input-group">
+              <span>Max Slippage (bps)</span>
+              <input id="guardSlippageBps" type="number" step="1" min="0" max="5000" value="150" required>
+            </label>
+            <div class="form-actions full">
+              <button type="submit" class="btn btn-primary">Evaluate Swap Guard</button>
+            </div>
+          </form>
+
+          <div id="guardResult" class="result-stack"></div>
+        </section>
+      </div>
+
+      <div class="two-col">
+        <section class="panel" aria-labelledby="drillHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="drillHeading">4. 6-Vector Adversarial Rug &amp; Bad-Fill Drill</h2>
+              <p class="panel-desc">Deterministic regression proof catching V1–V6 attacks while passing benign JUP swaps.</p>
+            </div>
+            <div class="header-actions">
+              <span class="attribution-inline">On-chain data provided by CoinGecko</span>
+              <button id="runDrillBtn" type="button" class="btn btn-secondary">Re-Run Drill</button>
+            </div>
+          </div>
+          <div id="drillSummaryBar" class="drill-summary"></div>
+          <div id="drillList" class="drill-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="ecosystemHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="ecosystemHeading">5. Solana Actions / Blinks &amp; Native MCP Tools</h2>
+              <p class="panel-desc">Zero-gas wallet Blink pre-flight endpoint (<code>/api/actions/guard</code>) &amp; 4 stdio MCP tools.</p>
+            </div>
+            <span class="attribution-inline">On-chain data provided by CoinGecko</span>
+          </div>
+
+          <div class="blink-box">
+            <div class="blink-top">
+              <strong>Solana Blink Pre-Flight Preview</strong>
+              <button id="previewBlinkBtn" type="button" class="btn btn-chip">Test /api/actions/guard</button>
+            </div>
+            <div id="blinkOutput" class="code-box">Loading Solana Action metadata...</div>
+          </div>
+
+          <div class="mcp-box">
+            <strong>Native MCP Stdio Server (<code>npm run mcp</code>)</strong>
+            <ul class="mcp-list" id="mcpToolList">
+              <li><code>scan_long_tail_pools</code> — CoinGecko trending/new pool scout + Token-2022 check</li>
+              <li><code>inspect_solana_token</code> — Full CoinGecko + SPL/Token-2022 mint audit</li>
+              <li><code>evaluate_swap_guard</code> — Deterministic ALLOW / WARN / BLOCK pre-trade gate</li>
+              <li><code>run_rug_drill</code> — 6-Vector Adversarial Rug &amp; Bad-Fill Drill (100/100)</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>TailGuard v0.1.0 · MIT License · Strictly Read-Only Solana RPC ($0 Spend, Zero Private Keys)</span>
+      <strong>On-chain data provided by CoinGecko</strong>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
